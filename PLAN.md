@@ -1,35 +1,47 @@
-# Tapstack — plan (local, not live)
+# Tapstack — plan
 
-## Chosen business
-**Tapstack** — a visual mini-site / link-in-bio builder. Creators design a mobile page with live preview, rearrange blocks, pick themes, then open a working page or download a standalone HTML site.
+Updated: 2026-12-18 (Winter, autonomous). Pre-launch: no public launch,
+no payment, no outreach without Stone's approval.
 
-## Why this is modern (and not a form/letter pack)
-- People **use and return to** the builder: edit blocks, change theme, swap avatar, reopen the live page.
-- The product is a **working web app**, not a quotation/invoice template, claim letter, or checklist pack.
-- Chatbots can dump HTML once; they do not replace a persistent visual editor with preview, reorder, themes, and project import/export.
-- Market proof: Linktree charges (2026 USD, from third-party checks of Linktree pricing) Starter ~$7–9/mo, Pro ~$14–17/mo, Premium ~$30–35/mo; Carrd Pro starts at **$9–19/year** depending on plan.
+## Decision
 
-## Who pays
-Creators, freelancers, and small shops who want a simple tap page for Instagram / X / WhatsApp bios without coding.
+**One-time buyout, HK$149, no monthly until first-party hosting exists.**
+Position for Hong Kong freelancers / micro shops who need one WhatsApp-first
+tap page (services, prices, FAQ, booking/order links). Do not compete
+head-on with Linktree (hosted analytics/integrations) or as a general
+website builder. Full rationale: docs/POSITIONING.md. Hosting design and
+cost/abuse/delete requirements: docs/HOSTING_PLAN.md.
 
-## What they get (v1)
-- Live phone preview
-- Blocks: link, text, social row, divider
-- Themes + avatar upload
-- Open live page in a new tab
-- Download standalone HTML
-- Export/import project JSON (move between machines without cloud)
+## Product today (on `main` since PR #1 merge, 2026-12-18)
 
-## Suggested price (later)
-- **USD 19** one-time browser app (sell on Gumroad/Payhip as a web app ZIP), or
-- **USD 9/year** hosted later (Carrd-like), or **USD 7/mo** if positioned against Linktree Starter
-- First sellable shape: one-time Tapstack app download — **not listed yet**
+- Visual builder, live phone preview, multiple projects per browser,
+  undo/redo, themes/custom colours/fonts, avatar.
+- Blocks: link, text, heading, image, YouTube video, social, contact
+  (email/phone/WhatsApp), FAQ, offer/product card, divider.
+- Samples: Creator, Small shop, Freelancer. Export/import JSON.
+- **Download HTML**: one self-contained file — the owned product.
+- **Public link bridge**: third-party cordium.best anonymous hosting,
+  clearly labelled in-app; not guaranteed, re-publish may change the link.
+  This corrects older docs that said no public link existed at all.
 
-## Limits
-- No public hosting/custom domain in v1 (needs paid hosting / DNS later — Stone only if publishing/paying)
-- Click analytics / payments embeds not included yet
-- Project autosave is per-browser; use Export JSON to move
+## Next steps (in order, gated)
+
+1. Trial package + validation with HK freelancers/small shops
+   (done-for-you sample pages first; measure willingness to pay HK$149).
+2. Fix top trial friction in builder (templates in Cantonese/English,
+   price-list/FAQ presets) before any hosting build.
+3. Only if users demand/pay for a permanent link: build Cloudflare static
+   hosting per docs/HOSTING_PLAN.md (account, slug, abuse/report, delete,
+   export). HK$0/month start on free tiers excl. domain/support.
+4. Public launch + payment only with Stone's explicit approval.
+
+## Limits that stay true until hosting ships
+
+- No permanent Tapstack URL, custom domain, analytics, form backend,
+  checkout, or cross-device sync.
+- Autosave per-browser; Export JSON is the backup/move path.
 
 ## Rejected earlier drafts
+
 - **SealLink** — bilingual quote approval too close to NORTH DESK; localStorage blocked real client sharing
 - **ClaimPath** — claim letter + checklist pack; chatbot can draft similar letters
