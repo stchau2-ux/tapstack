@@ -58,6 +58,8 @@ footer{color:#78716c;font-size:13px;text-align:center;margin-top:26px}
 .t1{background:linear-gradient(145deg,#f9a8d4,#be185d)}.t2{background:linear-gradient(145deg,#fde68a,#b45309)}
 .t3{background:linear-gradient(145deg,#a7f3d0,#047857)}.t4{background:linear-gradient(145deg,#bfdbfe,#1d4ed8)}
 .t5{background:linear-gradient(145deg,#ddd6fe,#6d28d9)}.t6{background:linear-gradient(145deg,#fecaca,#b91c1c)}
+.checklist{list-style:none;padding:0;margin:10px 0}.checklist li{padding:6px 0;color:#78716c}.checklist li.done{color:#15803d;font-weight:800}
+.donepanel{border:2px solid #15803d;background:#f0fdf4;border-radius:16px;padding:16px;margin-top:14px}.donepanel[hidden]{display:none}.donepanel a.big{display:block;text-align:center;text-decoration:none}
 .filters{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0}.filters button{border:1.5px solid #d6d3d1;background:#fff;border-radius:999px;padding:10px 15px;font-weight:900;cursor:pointer}
 .filters button.on{background:#1c1917;color:#fff}
 .dir{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:14px;margin-top:16px}
@@ -93,7 +95,7 @@ select{width:100%;border:1.5px solid #d6d3d1;border-radius:12px;padding:12px 14p
 <div class="steps">
   <div class="step"><b>1</b><span id="s1">揀範例，或者直接填你間店</span></div>
   <div class="step"><b>2</b><span id="s2">檢查右邊手機預覽</span></div>
-  <div class="step"><b>3</b><span id="s3">下載你嘅頁，貼去 IG / WhatsApp 簡介</span></div>
+  <div class="step"><b>3</b><span id="s3">一鍵完成開店：listing＋目錄＋專頁</span></div>
 </div>
 
 <div class="grid">
@@ -142,11 +144,19 @@ select{width:100%;border:1.5px solid #d6d3d1;border-radius:12px;padding:12px 14p
 
   <section class="card">
     <h2 id="doneTitle">完成</h2>
-    <p class="hint" id="doneHint">下載嘅係一個屬於你嘅 HTML 檔，唔使月費。你嘅草稿會自動存喺呢部機嘅瀏覽器。</p>
-    <button class="big primary" id="download" type="button">⬇ 下載我嘅頁</button>
+    <p class="hint" id="doneHint">填好上面，撳一次掣就同時建立：目錄 listing、探索目錄條目、同埋可以匯出／預覽嘅專頁。未有 hosted 後端之前，全部存喺呢部機嘅瀏覽器，唔會公開上架。</p>
+    <ul class="checklist" id="onboardCheck"></ul>
+    <button class="big primary" id="createListing" type="button">✅ 完成開店：建立 listing＋目錄＋專頁</button>
+    <button class="big secondary" id="download" type="button">⬇ 匯出專頁 HTML</button>
     <button class="big secondary" id="copyWa" type="button">複製 WhatsApp 查詢連結</button>
-    <button class="big secondary" id="addToDir" type="button">加入探索目錄（存喺呢部機）</button>
     <div class="msg" id="msg" role="status"></div>
+    <div class="donepanel" id="onboardDone" hidden>
+      <h3 id="onboardDoneTitle">🎉 開店完成（呢部機）</h3>
+      <p id="onboardSummary"></p>
+      <a class="big primary" id="viewPage" href="#" target="_blank" rel="noopener">👀 預覽我嘅專頁</a>
+      <a class="big secondary" id="gotoDir" href="#directory">📍 睇我喺探索目錄嘅條目</a>
+      <p class="hint" id="onboardHonest">老實講：listing 同目錄而家只存喺呢部機（localStorage），其他人未睇到；專頁連結嘅 host 係 placeholder。定咗正式域名同 hosting 之後，先會公開。匯出嘅 HTML 檔而家就可以自己用。</p>
+    </div>
   </section>
 
   <div class="note" id="honestNote"></div>
@@ -173,7 +183,7 @@ select{width:100%;border:1.5px solid #d6d3d1;border-radius:12px;padding:12px 14p
 <div class="msg" id="igMsg">正式版經 Meta 授權揀相，唔使交密碼；未授權前唔攞 IG 資料。</div></section>
 
 <section class="card"><h2>探索目錄：唔識你嘅人都搵到你</h2>
-<p class="hint">只搜尋真實加入嘅商戶（存喺呢部機）。填好上面你間店，撳「加入探索目錄」就會喺度出現；未有商戶加入之前，呢度會老實顯示空目錄，唔會扮有客。</p>
+<p class="hint">只搜尋真實加入嘅商戶（存喺呢部機）。填好上面你間店，撳「完成開店」就會喺度出現；未有商戶加入之前，呢度會老實顯示空目錄，唔會扮有客。</p>
 <div class="filters" id="filters"></div>
 <input id="dirSearch" placeholder="搜尋：店名、類別、地區、服務…">
 <div class="dir" id="directory"></div></section>
@@ -342,6 +352,8 @@ var Core = (function () {
       instagram: igLink(raw.instagram) ? String(raw.instagram).trim().replace(/^@/, "") : "",
       colour: COLOURS[raw.colour] ? raw.colour : "teal",
       services: cleanServices(raw.services),
+      faqs: cleanFaqs(raw.faqs && raw.faqs.length ? raw.faqs
+        : (raw.faqQ ? [{ id: "custom", q: raw.faqQ, a: raw.faqA, on: true }] : [])),
       photos: photos,
       source: "local",
       updatedAt: String(raw.updatedAt || "")
@@ -426,6 +438,48 @@ var Core = (function () {
       "<footer>" + (en ? "Made with Tapstack · HK$149 one-time, no monthly fee" : "用 Tapstack 製作 · HK$149 一次過，冇月費") + "</footer>" +
       "</main></body></html>";
   }
+  /* --- Merchant onboarding: one action -> listing + directory entry + export/hosted page ---
+     Local persistence only until hosting is decided; placeholderHost says so honestly. */
+  function listingToState(listing) {
+    var x = cleanListing(listing) || {};
+    return { name: x.name, tagline: x.tagline, category: x.category, location: x.area,
+             whatsapp: x.whatsapp, instagram: x.instagram, colour: x.colour, slug: x.slug,
+             services: x.services, faqs: x.faqs, photos: x.photos };
+  }
+  function onboardingChecklist(state) {
+    state = state || {};
+    var errs = validate(state);
+    return [
+      { id: "name", required: true, done: errs.indexOf("name") < 0 },
+      { id: "whatsapp", required: true, done: errs.indexOf("whatsapp") < 0 },
+      { id: "instagram", required: false, done: errs.indexOf("instagram") < 0 },
+      { id: "service", required: false, done: cleanServices(state.services).length > 0 },
+      { id: "slug", required: false, done: validSlug(effectiveSlug(state)), slug: effectiveSlug(state) }
+    ];
+  }
+  function createListing(listings, state, lang, opts) {
+    opts = opts || {};
+    var errors = validate(state || {});
+    if (errors.length) return { ok: false, errors: errors };
+    var listing = cleanListing(Object.assign({}, state, { updatedAt: opts.now || "" }));
+    if (!listing) return { ok: false, errors: ["whatsapp"] };
+    var existing = (listings || []).filter(function (x) { return x && x.slug === listing.slug; })[0];
+    if (existing && existing.whatsapp !== listing.whatsapp)
+      return { ok: false, errors: ["slug-conflict"], slug: listing.slug };
+    var next = upsertListing(listings || [], listing);
+    var pageState = listingToState(listing);
+    return {
+      ok: true, isUpdate: !!existing, listing: listing, listings: next,
+      directory: { slug: listing.slug, anchor: "shop-" + listing.slug, source: "local" },
+      exportPage: { filename: listing.slug + ".html",
+                    html: buildStandalone(pageState, lang, opts),
+                    canonicalUrl: canonicalUrl(pageState, opts.host),
+                    placeholderHost: !opts.host },
+      whatsappLink: waLink(listing.whatsapp,
+        lang === "en" ? "Hi! I saw your page and would like to enquire."
+                      : "你好！我睇到你嘅頁，想查詢一下。")
+    };
+  }
   return { COLOURS: COLOURS, esc: esc, digits: digits, normaliseWhatsApp: normaliseWhatsApp,
            waLink: waLink, igLink: igLink, cleanServices: cleanServices,
            validate: validate, initial: initial, buildStandalone: buildStandalone, FAQ_TEMPLATES:FAQ_TEMPLATES, cleanFaqs:cleanFaqs,
@@ -433,7 +487,9 @@ var Core = (function () {
            canonicalUrl: canonicalUrl, metaDescription: metaDescription, validDate: validDate,
            enquiryMessage: enquiryMessage, enquiryLink: enquiryLink, CATEGORIES: CATEGORIES,
            cleanListing: cleanListing, upsertListing: upsertListing, removeListing: removeListing,
-           parseListings: parseListings, searchListings: searchListings };
+           parseListings: parseListings, searchListings: searchListings,
+           listingToState: listingToState, onboardingChecklist: onboardingChecklist,
+           createListing: createListing };
 })();
 if (typeof globalThis !== "undefined") globalThis.__tapstackCore = Core;
 
@@ -442,7 +498,7 @@ if (typeof document !== "undefined" && document.getElementById("screen")) {
   var I18N = {
     zh: { pricePill:"HK$149 一次過 · 冇月費", heroTitle:"唔止一頁，係俾人搵到你",
       heroSub:"作品相做門面，探索目錄帶客，WhatsApp 直接查詢。Download 只係後備，平台曝光先係俾錢理由。",
-      s1:"揀範例，或者直接填你間店", s2:"檢查右邊手機預覽", s3:"下載你嘅頁，貼去 IG / WhatsApp 簡介",
+      s1:"揀範例，或者直接填你間店", s2:"檢查右邊手機預覽", s3:"一鍵完成開店：listing＋目錄＋專頁",
       presetTitle:"先睇範例（撳一下就填好）", presetHint:"範例係虛構嘅，記得改返你自己嘅資料同電話。",
       pMakeup:"化妝師", pCafe:"咖啡 / 花店", pPhoto:"攝影師", pBlank:"由零開始",
       shopTitle:"你間店", shopHint:"只填客人最需要知嘅嘢就夠。",
@@ -450,8 +506,8 @@ if (typeof document !== "undefined" && document.getElementById("screen")) {
       lIg:"Instagram（可選，唔使加 @）", lLoc:"地區 / 地址（可選）", lColour:"主題色",
       priceTitle:"價目（最多 3 項主打）", priceHint:"客人睇到價，先至敢查詢。唔使列晒全部。",
       lFaqQ:"客人最常問（可選）", lFaqA:"答案", doneTitle:"完成",
-      doneHint:"下載嘅係一個屬於你嘅 HTML 檔，唔使月費。你嘅草稿會自動存喺呢部機嘅瀏覽器。",
-      download:"⬇ 下載我嘅頁", copyWa:"複製 WhatsApp 查詢連結",
+      doneHint:"撳一次掣同時建立目錄 listing、探索目錄條目同專頁。未有 hosted 後端之前全部存喺呢部機，唔會公開。",
+      create:"✅ 完成開店：建立 listing＋目錄＋專頁", download:"⬇ 匯出專頁 HTML", copyWa:"複製 WhatsApp 查詢連結",
       foot:"Tapstack 示範版 · HK$149 一次過買斷 · 冇月費 · 資料只存喺你部機",
       svc:"服務", svcPrice:"價錢（例：HK$680）", prices:"價目", waBtn:"WhatsApp 查詢",
       errName:"請填店名。", errWa:"WhatsApp 號碼唔正確：請填真嘅 8 位香港號碼（唔好用範例號碼）。",
@@ -461,7 +517,7 @@ if (typeof document !== "undefined" && document.getElementById("screen")) {
       note:"<b>講明先：</b>呢個係示範版，免費試用。正式版 HK$149 一次過買斷，冇月費。下載嘅頁係你嘅檔案；Tapstack 暫時未提供永久公開連結（hosting），所以唔會承諾一條永遠唔變嘅 link。唔好喺度入密碼或者客人私隱。" },
     en: { pricePill:"HK$149 one-time · no monthly fee", heroTitle:"One page: prices + WhatsApp enquiries",
       heroSub:"For Hong Kong small shops and freelancers. Fill a few boxes, check the preview, download your own page. No website skills, no monthly fee.",
-      s1:"Pick an example, or fill in your shop", s2:"Check the phone preview", s3:"Download your page for IG / WhatsApp bio",
+      s1:"Pick an example, or fill in your shop", s2:"Check the phone preview", s3:"One tap: listing + directory + your page",
       presetTitle:"Start from an example (one tap)", presetHint:"Examples are fictional — replace them with your own details and number.",
       pMakeup:"Makeup artist", pCafe:"Café / florist", pPhoto:"Photographer", pBlank:"Start blank",
       shopTitle:"Your shop", shopHint:"Only what customers need to know.",
@@ -469,8 +525,8 @@ if (typeof document !== "undefined" && document.getElementById("screen")) {
       lIg:"Instagram (optional, no @ needed)", lLoc:"Area / address (optional)", lColour:"Theme colour",
       priceTitle:"Prices (up to 3 highlights)", priceHint:"Customers enquire when they can see prices. You don't need everything.",
       lFaqQ:"Most-asked question (optional)", lFaqA:"Answer", doneTitle:"Done",
-      doneHint:"You download one HTML file that belongs to you — no monthly fee. Your draft auto-saves in this browser.",
-      download:"⬇ Download my page", copyWa:"Copy WhatsApp enquiry link",
+      doneHint:"One tap creates your directory listing, directory entry and page together. Until hosted publishing exists, all of it stays on this device and is not public.",
+      create:"✅ Create my listing + directory entry + page", download:"⬇ Export page HTML", copyWa:"Copy WhatsApp enquiry link",
       foot:"Tapstack demo · HK$149 one-time · no monthly fee · your data stays on this device",
       svc:"Service", svcPrice:"Price (e.g. HK$680)", prices:"Prices", waBtn:"WhatsApp enquiry",
       errName:"Please enter your shop name.", errWa:"WhatsApp number looks wrong: enter a real 8-digit HK number (not the example).",
@@ -573,6 +629,16 @@ if (typeof document !== "undefined" && document.getElementById("screen")) {
     $("seoPreview").innerHTML = "<small>" + Core.esc(Core.canonicalUrl(state)) + "</small><br>" +
       '<a href="#" onclick="return false">' + Core.esc(state.name || (lang==="en"?"Your shop name":"你間店名")) + "</a><p>" + Core.esc(desc) + "</p>";
     $("ogPreview").innerHTML = "<span>Tapstack</span><h3>" + Core.esc(state.name || (lang==="en"?"Your shop name":"你間店名")) + "</h3><p>" + Core.esc(desc) + "</p>";
+    var labels = lang === "en"
+      ? { name: "Shop name", whatsapp: "Real 8-digit HK WhatsApp", instagram: "Instagram handle valid (optional)",
+          service: "At least one priced service (recommended)", slug: "Page slug" }
+      : { name: "店名", whatsapp: "真嘅 8 位香港 WhatsApp 號碼", instagram: "Instagram 名稱正確（可選）",
+          service: "最少一項服務＋價錢（建議）", slug: "專頁 slug" };
+    $("onboardCheck").innerHTML = Core.onboardingChecklist(state).map(function (c) {
+      return '<li class="' + (c.done ? "done" : "") + '">' + (c.done ? "✓ " : "○ ") +
+        Core.esc(labels[c.id]) + (c.id === "slug" ? "：" + Core.esc(c.slug) : "") +
+        (c.required ? " *" : "") + "</li>";
+    }).join("");
     refreshEnquiryShops();
   }
   function applyLang() {
@@ -583,6 +649,7 @@ if (typeof document !== "undefined" && document.getElementById("screen")) {
      "doneTitle","doneHint","foot"].forEach(function (id) { $(id).textContent = t[id]; });
     document.querySelectorAll("[data-t]").forEach(function (el) { el.textContent = t[el.getAttribute("data-t")]; });
     $("download").textContent = t.download; $("copyWa").textContent = t.copyWa;
+    $("createListing").textContent = t.create;
     $("honestNote").innerHTML = t.note;
     [0,1,2].forEach(function (i) { $("svc"+i).placeholder = t.svc + " " + (i+1); $("prc"+i).placeholder = t.svcPrice; });
     $("langZh").classList.toggle("on", lang === "zh");
@@ -634,7 +701,7 @@ if (typeof document !== "undefined" && document.getElementById("screen")) {
   var listings = [];
   try { listings = Core.parseListings(localStorage.getItem(DIR_KEY)); } catch (e) {}
   var dirFilter = "all";
-  function saveListings() { try { localStorage.setItem(DIR_KEY, JSON.stringify(listings)); } catch (e) {} }
+  function saveListings() { try { localStorage.setItem(DIR_KEY, JSON.stringify(listings)); return true; } catch (e) { return false; } }
   function enquiryClicks() { try { return parseInt(localStorage.getItem(ENQ_KEY) || "0", 10) || 0; } catch (e) { return 0; } }
   function bumpEnquiry() { try { localStorage.setItem(ENQ_KEY, String(enquiryClicks() + 1)); } catch (e) {} renderStats(); }
   function renderStats() { $("statListings").textContent = listings.length; $("statEnquiries").textContent = enquiryClicks(); }
@@ -649,7 +716,7 @@ if (typeof document !== "undefined" && document.getElementById("screen")) {
     }).join("");
     var list = Core.searchListings(listings, { q: $("dirSearch").value, category: dirFilter });
     if (!listings.length) {
-      $("directory").innerHTML = '<p class="hint">目錄暫時未有真實商戶加入。填好上面你間店（要有真 WhatsApp 號碼），撳「加入探索目錄」就會喺度出現——我哋唔會放虛構商戶扮熱鬧。</p>';
+      $("directory").innerHTML = '<p class="hint">目錄暫時未有真實商戶加入。填好上面你間店（要有真 WhatsApp 號碼），撳「完成開店」就會喺度出現——我哋唔會放虛構商戶扮熱鬧。</p>';
     } else if (!list.length) {
       $("directory").innerHTML = "<p>搵唔到符合嘅商戶，試下其他關鍵字或者類別。</p>";
     } else {
@@ -658,12 +725,13 @@ if (typeof document !== "undefined" && document.getElementById("screen")) {
         var wa = Core.enquiryLink(x, { service: x.services.length ? x.services[0].name : "" }, lang);
         var img = x.photos.length ? '<img src="' + x.photos[0] + '" alt="" style="width:100%;height:125px;object-fit:cover;display:block">'
           : '<div class="img" style="background:' + (Core.COLOURS[x.colour] || Core.COLOURS.teal).brand + '">' + Core.esc(x.category) + "</div>";
-        return '<article class="shop">' + img + '<div class="body"><h3>' + Core.esc(x.name) + "</h3>" +
+        return '<article class="shop" id="shop-' + Core.esc(x.slug) + '">' + img + '<div class="body"><h3>' + Core.esc(x.name) + "</h3>" +
           "<p>" + Core.esc(x.category) + (x.area ? " · " + Core.esc(x.area) : "") + "</p>" +
           (x.tagline ? "<p>" + Core.esc(x.tagline) + "</p>" : "") +
           (price ? "<b>" + Core.esc(price) + "</b>" : "") +
           '<p class="small">' + Core.esc(Core.canonicalUrl(x)) + "</p>" +
           (wa ? '<a class="cta" data-enq="1" href="' + Core.esc(wa) + '" target="_blank" rel="noopener">WhatsApp 查詢</a>' : "") +
+          '<button type="button" class="big secondary" data-view="' + Core.esc(x.slug) + '">👀 預覽專頁（本機）</button>' +
           '<button type="button" class="big secondary" data-remove="' + Core.esc(x.slug) + '">由目錄移除（呢部機）</button>' +
           "</div></article>";
       }).join("");
@@ -701,7 +769,7 @@ if (typeof document !== "undefined" && document.getElementById("screen")) {
     } else {
       btn.href = "#"; btn.style.opacity = ".45"; btn.style.pointerEvents = "none";
       msg.className = "msg err";
-      msg.textContent = "未有可查詢嘅商戶：先填店名同真嘅 8 位香港 WhatsApp 號碼，或者將商戶加入目錄。";
+      msg.textContent = "未有可查詢嘅商戶：先填店名同真嘅 8 位香港 WhatsApp 號碼，或者撳「完成開店」建立 listing。";
     }
   }
   $("filters").addEventListener("click", function (e) {
@@ -713,6 +781,9 @@ if (typeof document !== "undefined" && document.getElementById("screen")) {
     if (e.target.dataset && e.target.dataset.remove) {
       listings = Core.removeListing(listings, e.target.dataset.remove);
       saveListings(); renderDirectory();
+    } else if (e.target.dataset && e.target.dataset.view) {
+      var shop = listings.filter(function (x) { return x.slug === e.target.dataset.view; })[0];
+      if (shop) openPagePreview(Core.buildStandalone(Core.listingToState(shop), lang));
     } else if (e.target.dataset && e.target.dataset.enq) bumpEnquiry();
   });
   ["leadShop", "leadService", "leadType", "leadDate"].forEach(function (id) {
@@ -720,15 +791,58 @@ if (typeof document !== "undefined" && document.getElementById("screen")) {
     $(id).addEventListener("input", refreshEnquiry);
   });
   $("leadBtn").addEventListener("click", bumpEnquiry);
-  $("addToDir").addEventListener("click", function () {
-    var err = firstError();
-    if (err) { showMsg("err", err); return; }
-    var next = Core.upsertListing(listings, Object.assign({}, state, { updatedAt: new Date().toISOString() }));
-    if (!next) { showMsg("err", I18N[lang].errWa); return; }
-    listings = next; saveListings(); renderDirectory();
+  var ONB_KEY = "tapstack-onboarding-v1", previewUrl = null;
+  function openPagePreview(html) {
+    var url = URL.createObjectURL(new Blob([html], { type: "text/html" }));
+    window.open(url, "_blank", "noopener");
+    setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+  }
+  function showOnboardDone(listing, restored) {
+    var pageState = Core.listingToState(listing);
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = URL.createObjectURL(new Blob([Core.buildStandalone(pageState, lang)], { type: "text/html" }));
+    $("viewPage").href = previewUrl;
+    $("gotoDir").href = "#shop-" + listing.slug;
+    $("onboardDoneTitle").textContent = restored
+      ? (lang === "en" ? "✅ Your listing on this device" : "✅ 你喺呢部機嘅 listing")
+      : (lang === "en" ? "🎉 You're set up (on this device)" : "🎉 開店完成（呢部機）");
+    $("onboardSummary").textContent =
+      listing.name + " · " + listing.category + (listing.area ? " · " + listing.area : "") +
+      " · slug: " + listing.slug + " · " + Core.canonicalUrl(pageState) +
+      (lang === "en" ? " (placeholder host)" : "（placeholder host）");
+    $("onboardDone").hidden = false;
+  }
+  $("createListing").addEventListener("click", function () {
+    readForm();
+    var result = Core.createListing(listings, state, lang, { now: new Date().toISOString() });
+    if (!result.ok) {
+      var t = I18N[lang], e0 = result.errors[0];
+      showMsg("err", e0 === "slug-conflict"
+        ? (lang === "en" ? "Slug \"" + result.slug + "\" is already used by another shop on this device — pick a different slug."
+                         : "slug「" + result.slug + "」喺呢部機已經有另一間店用緊，請改另一個 slug。")
+        : e0 === "name" ? t.errName : e0 === "whatsapp" ? t.errWa : t.errIg);
+      return;
+    }
+    var prev = listings;
+    listings = result.listings;
+    if (!saveListings()) {
+      listings = prev; renderDirectory();
+      showMsg("err", lang === "en"
+        ? "Could not save on this device (storage full — try fewer/smaller photos). Nothing was created."
+        : "存唔到喺呢部機（儲存空間不足，試下減少相片）。今次冇建立到任何嘢。");
+      return;
+    }
+    try { localStorage.setItem(ONB_KEY, JSON.stringify({ slug: result.listing.slug, updatedAt: result.listing.updatedAt })); } catch (e) {}
+    renderDirectory();
+    showOnboardDone(result.listing, false);
     showMsg("ok", lang === "en"
-      ? "Added to the directory on this device (" + Core.canonicalUrl(state) + "). It goes public only once hosted publishing is set up."
-      : "已加入呢部機嘅目錄（" + Core.canonicalUrl(state) + "）。hosting 未定之前唔會公開，唔好當已經上咗架。");
+      ? (result.isUpdate ? "Listing updated" : "Listing created") +
+        " + directory entry + page ready on this device. Export: " + result.exportPage.filename +
+        ". Not public until hosted publishing is set up."
+      : (result.isUpdate ? "listing 已更新" : "listing 已建立") +
+        "＋目錄條目＋專頁，全部喺呢部機。匯出檔：" + result.exportPage.filename +
+        "。hosting 未定之前唔會公開，唔好當已經上咗架。");
+    $("onboardDone").scrollIntoView({ behavior: "smooth", block: "nearest" });
   });
   $("photos").addEventListener("change", function (e) {
     var files = [].slice.call(e.target.files, 0, 6); if (!files.length) return;
@@ -757,6 +871,11 @@ if (typeof document !== "undefined" && document.getElementById("screen")) {
   };
   renderDirectory();
   writeForm(); applyLang();
+  try {
+    var onb = JSON.parse(localStorage.getItem(ONB_KEY) || "null");
+    var mine = onb && listings.filter(function (x) { return x.slug === onb.slug; })[0];
+    if (mine) showOnboardDone(mine, true);
+  } catch (e) {}
 }
 </script>
 

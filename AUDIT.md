@@ -128,3 +128,38 @@ before showing merchants.
   (directory is per-device localStorage), checkout HK$149, IG import (still
   a labelled demo button), analytics beyond local click count. GitHub repo
   remains divergent from this local copy — sync decision still pending.
+
+## Update 2026-12-23 (2) — merchant onboarding flow (one action)
+
+- **One onboarding action replaces 3 fragmented buttons** (download / copy /
+  add-to-directory): 「完成開店：建立 listing＋目錄＋專頁」 validates, then in one
+  step creates the real listing, upserts the directory entry (anchor
+  `#shop-<slug>`, searchable immediately), and generates the export/hosted
+  page (`<slug>.html`, canonical/OG meta). Core API: `createListing`,
+  `onboardingChecklist`, `listingToState` (pure, Node-tested).
+- **Live checklist** in the Done card (name*, real WhatsApp*, IG valid,
+  priced service, slug) so merchants see what's missing before tapping.
+- **Success panel** after creation: preview the hosted page (blob URL of the
+  exact export HTML), jump to the directory entry, export filename + slug +
+  canonical shown. Directory cards also get 「預覽專頁（本機）」 and anchor ids.
+  On reload, the panel is restored from `tapstack-onboarding-v1` if the
+  listing still exists on this device.
+- **Honest local persistence:** listing + directory live in localStorage
+  (`tapstack-directory-v1`) only; UI and success panel state plainly that
+  nothing is public and the canonical host is a placeholder until domain/
+  hosting is decided (`placeholderHost` flag in the core result; real host
+  swaps in via one option). If localStorage save fails (quota/photos), the
+  flow rolls back and says nothing was created — no fake success.
+- **Slug collision guard:** re-onboarding the same shop updates in place;
+  a slug already used by a different WhatsApp number on the device is
+  refused (`slug-conflict`) instead of silently overwriting that shop.
+- **Listing completeness:** FAQs now persist inside the listing, so the
+  hosted page rebuilt from a stored listing keeps prices, area and FAQs.
+- **Tests:** `node test.js` **PASS 103 checks** (was 76), incl. checklist,
+  create/update/conflict/invalid paths, export contents, persistence
+  round-trip, UI presence. ID cross-check: all 44 `$("…")` refs exist.
+  Local static serve: 200. Not tested: real browser click-through / blob
+  preview on iPhone Safari.
+- **Still needs Stone:** real domain + hosting + public publish flow,
+  shared directory backend, HK$149 checkout. No spend/outreach/price change/
+  new account in this build.
